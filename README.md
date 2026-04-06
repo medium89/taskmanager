@@ -1,58 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Разработка простого API для управления задачами
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Требуется реализовать REST API для управления списком задач (To-Do List) на PHP с
+использованием Laravel.
 
-## About Laravel
+Требования к реализации:
+1. Создать Laravel-проект (если нет опыта с Laravel, можно на чистом PHP).
+2.  Реализовать API с CRUD-операциями для задач:
+    Создание задачи: POST /tasks (поля: title, description, status).
+    Просмотр списка задач: GET /tasks (возвращает все задачи).
+    Просмотр одной задачи: GET /tasks/{id}.
+    Обновление задачи: PUT /tasks/{id}.
+    Удаление задачи: DELETE /tasks/{id}.
+3. Валидация данных (например, title не должен быть пустым).
+4. Использовать SQLite или MySQL в качестве базы данных.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Запуск проекта
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+Для запуска контейнеров из корня проекта:
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+docker compose -f docker/docker-compose.yml up -d
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Приложение будет доступно по адресу:
+`http://localhost:8000`
 
-## Contributing
+phpMyAdmin будет доступен по адресу:
+`http://localhost:8080`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Миграции
+```bash
+docker exec docker-php-1 php artisan migrate
+```
 
-## Code of Conduct
+## Сидер тестовых данных
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+В проекте добавлен сидер, который создает 10 тестовых задач с реалистичными названиями и описаниями.
 
-## Security Vulnerabilities
+Запустить все сидеры:
+```bash
+docker exec docker-php-1 php artisan db:seed
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Если нужно полностью пересоздать базу и заново заполнить тестовыми данными:
+```bash
+docker exec docker-php-1 php artisan migrate:fresh --seed
+```
 
-## License
+## Маршруты API
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+В текущей реализации маршруты доступны с префиксом `/api`:
+
+- `GET /api/tasks`
+- `POST /api/tasks`
+- `GET /api/tasks/{id}`
+- `PUT /api/tasks/{id}`
+- `DELETE /api/tasks/{id}`
+
+## Примеры запросов
+
+Во всех примерах ниже используется `jq`, чтобы JSON-ответы красиво форматировались, а кириллица отображалась нормально.
+
+Получить список задач:
+```bash
+curl -s http://localhost:8000/api/tasks | jq
+```
+
+Создать задачу:
+```bash
+curl -s -X POST http://localhost:8000/api/tasks \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Подготовить презентацию",
+    "description": "Собрать материалы для встречи с заказчиком",
+    "status": "new"
+  }' | jq
+```
+
+Получить одну задачу:
+```bash
+curl -s http://localhost:8000/api/tasks/1 | jq
+```
+
+Обновить задачу:
+```bash
+curl -s -X PUT http://localhost:8000/api/tasks/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Подготовить презентацию для клиента",
+    "description": "Обновить слайды и проверить финальную версию",
+    "status": "in_progress"
+  }' | jq
+```
+
+Удалить задачу:
+```bash
+curl -s -X DELETE http://localhost:8000/api/tasks/1 | jq
+```

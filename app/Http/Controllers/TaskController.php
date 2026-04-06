@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Task;
 use Illuminate\Http\Request;
 
 class TaskController extends Controller
@@ -11,7 +12,10 @@ class TaskController extends Controller
      */
     public function index()
     {
-        // Логика позже
+        // Возвращает все задачи в формате JSON.
+        $tasks = Task::all();
+
+        return response()->json($tasks);
     }
 
     /**
@@ -19,30 +23,62 @@ class TaskController extends Controller
      */
     public function store(Request $request)
     {
-        // Логика позже
+        // Проверяет входящие данные перед созданием задачи.
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'status' => 'required|string|max:50',
+        ]);
+
+        // Создает задачу и возвращает ее с кодом 201.
+        $task = Task::create($validated);
+
+        return response()->json([
+            'message' => 'Задача успешно создана',
+            'task' => $task,
+        ], 201);
     }
 
     /**
      * Возвращает одну задачу
      */
-    public function show(string $task)
+    public function show(Task $task)
     {
-        // Логика позже
+        // Возвращает найденную задачу в формате JSON.
+        return response()->json($task);
     }
 
     /**
      * Обновляет существующую задачу
      */
-    public function update(Request $request, string $task)
+    public function update(Request $request, Task $task)
     {
-        // Логика позже
+        // Проверяет входящие данные перед обновлением задачи.
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'status' => 'required|string|max:50',
+        ]);
+
+        // Обновляет задачу и возвращает актуальные данные.
+        $task->update($validated);
+
+        return response()->json([
+            'message' => 'Задача успешно обновлена',
+            'task' => $task,
+        ]);
     }
 
     /**
      * Удаляет задачу
      */
-    public function destroy(string $task)
+    public function destroy(Task $task)
     {
-        // Логика позже
+        // Удаляет задачу и сообщает об успешном удалении.
+        $task->delete();
+
+        return response()->json([
+            'message' => 'Задача успешно удалена',
+        ]);
     }
 }
